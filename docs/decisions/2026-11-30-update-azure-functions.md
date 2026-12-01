@@ -12,7 +12,7 @@ The Release issue template ensures that whenever Azure Service Bus transport is 
 
 ## Decision
 
-As a principle there should be feature parity between the transport and the Azure Functions integration. This principle is implemented in the approval test mentioned above. The feature parity, however, does not have to be implemented in sync. Those who release the transport have to decide if the Functions integration changes
+As a principle there should be feature parity between the transport and the Azure Functions integration. This principle is implemented in the approval test mentioned above. The feature parity, however, does not have to be implemented immediately when the transport changes. Those who release the transport have to decide if the Functions integration changes
 
 - should be included in scope and implemented immediately
 - could be delayed
