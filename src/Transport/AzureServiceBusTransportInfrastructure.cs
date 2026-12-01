@@ -78,6 +78,7 @@ sealed class AzureServiceBusTransportInfrastructure : TransportInfrastructure
             EntityMaximumSize = transportSettings.EntityMaximumSize.ToString(),
             EnablePartitioning = transportSettings.EnablePartitioning.ToString(),
             EnableSessions = transportSettings.EnableSessions.ToString(),
+            AssertTopologyExists = transportSettings.AssertTopologyExists.ToString(),
             PrefetchMultiplier = transportSettings.PrefetchMultiplier.ToString(),
             PrefetchCount = transportSettings.PrefetchCount?.ToString() ?? "default",
             UseWebSockets = transportSettings.UseWebSockets.ToString(),
