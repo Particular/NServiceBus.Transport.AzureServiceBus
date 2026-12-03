@@ -2,7 +2,7 @@
 
 ## Context
 
-Azure Functions integration allows hosting NServiceBus endpoint that uses Azure Service Bus transport in Azure Functions e.g. in order to use pay-per-use billing. Azure Functions integration is implemented in two repositories:
+Azure Functions integration allows hosting an NServiceBus endpoint that uses Azure Service Bus transport in Azure Functions, e.g., in order to use pay-per-use billing. Azure Functions integration is implemented in two repositories:
 - https://github.com/Particular/NServiceBus.AzureFunctions
 - https://github.com/Particular/NServiceBus.AzureFunctions.Worker.ServiceBus
 
