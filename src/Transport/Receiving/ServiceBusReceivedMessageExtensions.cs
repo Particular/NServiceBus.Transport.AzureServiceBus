@@ -108,14 +108,16 @@ public static class ServiceBusReceivedMessageExtensions
             }
 
             using var reader = XmlDictionaryReader.CreateBinaryReader(body.ToStream(), XmlDictionaryReaderQuotas.Max);
-            var bodyBytes = (byte[])Serialization.Deserializer.ReadObject(reader)!;
-            return new BinaryData(bodyBytes);
-        }
-    }
+            const string serializationNamespace = "http://schemas.microsoft.com/2003/10/Serialization/";
+            if (!reader.IsStartElement("base64Binary", serializationNamespace) ||
+                reader.GetAttribute("Ref", serializationNamespace) != null)
+            {
+                throw new SerializationException("The legacy message body is not a serialized byte array.");
+            }
 
-    // To workaround a bug in extension blocks that would otherwise classify the field as not used.
-    static class Serialization
-    {
-        public static readonly DataContractSerializer Deserializer = new(typeof(byte[]));
+            var nil = reader.GetAttribute("nil", "http://www.w3.org/2001/XMLSchema-instance");
+            var bodyBytes = nil != null && XmlConvert.ToBoolean(nil) ? null : reader.ReadElementContentAsBase64();
+            return new BinaryData(bodyBytes!);
+        }
     }
 }
