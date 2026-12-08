@@ -9,11 +9,8 @@ using System.Text.Json.Serialization;
 /// blob exchanged with Azure Service Bus. Every read returns a full envelope and every write persists
 /// a full envelope, keeping the transport and user sections isolated from each other.
 /// </summary>
-static class SessionStateEnvelopeSerializer
+static partial class SessionStateEnvelopeSerializer
 {
-    // WhenWritingNull keeps unused sections (e.g. the transport section) out of the persisted blob.
-    static readonly JsonSerializerOptions SerializerOptions = new() { DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull };
-
     public static SessionStateEnvelope Read(BinaryData? rawSessionState, string sessionId)
     {
         if (rawSessionState is null)
@@ -29,7 +26,7 @@ static class SessionStateEnvelopeSerializer
 
         try
         {
-            return JsonSerializer.Deserialize<SessionStateEnvelope>(bytes.Span, SerializerOptions)
+            return JsonSerializer.Deserialize<SessionStateEnvelope>(bytes.Span, EnvelopeSerializationContext.Default.SessionStateEnvelope)
                    ?? throw NotOurEnvelope(sessionId, innerException: null);
         }
         catch (JsonException ex)
@@ -41,7 +38,7 @@ static class SessionStateEnvelopeSerializer
     public static BinaryData Write(SessionStateEnvelope envelope)
     {
         envelope.Version = SessionStateEnvelope.CurrentVersion;
-        var bytes = JsonSerializer.SerializeToUtf8Bytes(envelope, SerializerOptions);
+        var bytes = JsonSerializer.SerializeToUtf8Bytes(envelope, EnvelopeSerializationContext.Default.SessionStateEnvelope);
         return BinaryData.FromBytes(bytes);
     }
 
@@ -54,4 +51,9 @@ static class SessionStateEnvelopeSerializer
             "writing to it directly, for example by calling ServiceBusSessionReceiver.SetSessionStateAsync, " +
             "is not supported and is treated as corrupted the next time it is accessed through this API.",
             innerException);
+
+    // WhenWritingNull keeps unused sections (e.g. the transport section) out of the persisted blob.
+    [JsonSourceGenerationOptions(DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
+    [JsonSerializable(typeof(SessionStateEnvelope))]
+    partial class EnvelopeSerializationContext : JsonSerializerContext;
 }
