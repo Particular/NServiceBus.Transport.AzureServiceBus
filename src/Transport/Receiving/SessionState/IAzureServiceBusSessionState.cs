@@ -5,6 +5,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
 using System.Threading;
 using System.Threading.Tasks;
+using Transport.AzureServiceBus;
 
 /// <summary>
 /// Provides safe access to the user-owned portion of the Azure Service Bus session state for the
@@ -25,8 +26,7 @@ public interface IAzureServiceBusSessionState
     /// with trimming or Native AOT. Use the <see cref="Get{T}(JsonSerializerOptions, CancellationToken)"/> or
     /// <see cref="Get{T}(JsonTypeInfo{T}, CancellationToken)"/> overload instead when targeting those scenarios.
     /// </remarks>
-    [RequiresUnreferencedCode("JSON deserialization of the state type might require types that cannot be statically analyzed. Use the Get<T>(JsonSerializerOptions, CancellationToken) or Get<T>(JsonTypeInfo<T>, CancellationToken) overload instead.")]
-    [RequiresDynamicCode("JSON deserialization of the state type might require runtime code generation. Use the Get<T>(JsonSerializerOptions, CancellationToken) or Get<T>(JsonTypeInfo<T>, CancellationToken) overload instead.")]
+    [RequiresUnreferencedCode(AzureServiceBusSessionState.TrimmingWarning)]
     Task<T?> Get<T>(CancellationToken cancellationToken = default);
 
     /// <summary>
@@ -41,6 +41,7 @@ public interface IAzureServiceBusSessionState
     /// <returns>
     /// The deserialized state, or <see langword="default"/> when no user state has been stored for the session.
     /// </returns>
+    [RequiresUnreferencedCode(AzureServiceBusSessionState.TrimmingWarning)]
     Task<T?> Get<T>(JsonSerializerOptions serializerOptions, CancellationToken cancellationToken = default);
 
     /// <summary>
@@ -66,8 +67,7 @@ public interface IAzureServiceBusSessionState
     /// with trimming or Native AOT. Use the <see cref="Set{T}(T, JsonSerializerOptions, CancellationToken)"/> or
     /// <see cref="Set{T}(T, JsonTypeInfo{T}, CancellationToken)"/> overload instead when targeting those scenarios.
     /// </remarks>
-    [RequiresUnreferencedCode("JSON serialization of the state type might require types that cannot be statically analyzed. Use the Set<T>(T, JsonSerializerOptions, CancellationToken) or Set<T>(T, JsonTypeInfo<T>, CancellationToken) overload instead.")]
-    [RequiresDynamicCode("JSON serialization of the state type might require runtime code generation. Use the Set<T>(T, JsonSerializerOptions, CancellationToken) or Set<T>(T, JsonTypeInfo<T>, CancellationToken) overload instead.")]
+    [RequiresUnreferencedCode(AzureServiceBusSessionState.TrimmingWarning)]
     Task Set<T>(T state, CancellationToken cancellationToken = default);
 
     /// <summary>
@@ -81,6 +81,7 @@ public interface IAzureServiceBusSessionState
     /// to keep serialization trimming- and Native AOT-safe.
     /// </param>
     /// <param name="cancellationToken">A <see cref="CancellationToken"/> to observe while persisting.</param>
+    [RequiresUnreferencedCode(AzureServiceBusSessionState.TrimmingWarning)]
     Task Set<T>(T state, JsonSerializerOptions serializerOptions, CancellationToken cancellationToken = default);
 
     /// <summary>

@@ -2,6 +2,9 @@
 
 using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Runtime.Serialization;
+using System.Xml;
 using AdvancedExtensibility;
 using Azure.Messaging.ServiceBus;
 using NServiceBus.Transport.AzureServiceBus.Configuration;
@@ -10,6 +13,63 @@ using NUnit.Framework;
 [TestFixture]
 public class ServiceBusReceivedMessageExtensionsTests
 {
+    [TestCase(0)]
+    [TestCase(1)]
+    [TestCase(4097)]
+    public void Should_decode_legacy_byte_array_body(int length)
+    {
+        var bytes = new byte[length];
+        for (var i = 0; i < bytes.Length; i++)
+        {
+            bytes[i] = (byte)(i % 256);
+        }
+
+        var message = LegacyMessage(SerializeLegacy(typeof(byte[]), bytes));
+
+        Assert.That(message.GetBody().ToArray(), Is.EqualTo(bytes));
+    }
+
+    [Test]
+    public void Should_reject_legacy_body_with_unexpected_root()
+    {
+        var message = LegacyMessage(SerializeLegacy(typeof(string), "not a byte array"));
+
+        Assert.Throws<SerializationException>(() => message.GetBody());
+    }
+
+    [Test]
+    public void Should_reject_null_legacy_byte_array_body()
+    {
+        var message = LegacyMessage(SerializeLegacy(typeof(byte[]), null));
+
+        Assert.Throws<ArgumentNullException>(() => message.GetBody());
+    }
+
+    [Test]
+    public void Should_reject_legacy_body_with_top_level_reference()
+    {
+        const string serializationNamespace = "http://schemas.microsoft.com/2003/10/Serialization/";
+        using var stream = new MemoryStream();
+        using var writer = XmlDictionaryWriter.CreateBinaryWriter(stream);
+        writer.WriteStartElement("base64Binary", serializationNamespace);
+        writer.WriteAttributeString("Ref", serializationNamespace, "1");
+        writer.WriteEndElement();
+        writer.Flush();
+
+        var message = LegacyMessage(new BinaryData(stream.ToArray()));
+
+        Assert.Throws<SerializationException>(() => message.GetBody());
+    }
+
+    [Test]
+    public void Should_not_decode_body_without_legacy_encoding()
+    {
+        var body = SerializeLegacy(typeof(byte[]), new byte[] { 1, 2, 3 });
+        var message = ServiceBusModelFactory.ServiceBusReceivedMessage(body: body);
+
+        Assert.That(message.GetBody().ToArray(), Is.EqualTo(body.ToArray()));
+    }
+
     [Test]
     public void Should_extract_headers()
     {
@@ -86,5 +146,20 @@ public class ServiceBusReceivedMessageExtensionsTests
         var messageId = message.GetMessageId();
 
         Assert.That(messageId, Is.EqualTo(GuidHelper.CreateVersion8(enqueuedTime, sequenceNumber).ToString()));
+    }
+
+    static ServiceBusReceivedMessage LegacyMessage(BinaryData body) =>
+        ServiceBusModelFactory.ServiceBusReceivedMessage(body: body, properties: new Dictionary<string, object>
+        {
+            [TransportMessageHeaders.TransportEncoding] = "wcf/byte-array"
+        });
+
+    static BinaryData SerializeLegacy(Type type, object value)
+    {
+        using var stream = new MemoryStream();
+        using var writer = XmlDictionaryWriter.CreateBinaryWriter(stream);
+        new DataContractSerializer(type).WriteObject(writer, value);
+        writer.Flush();
+        return new BinaryData(stream.ToArray());
     }
 }

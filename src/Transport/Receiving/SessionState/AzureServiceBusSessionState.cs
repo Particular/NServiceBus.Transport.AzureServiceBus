@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 
 /// <summary>
 /// Default <see cref="IAzureServiceBusSessionState"/> implementation. One instance is created per
-/// message pipeline invocation and flows through the context bag. 
+/// message pipeline invocation and flows through the context bag.
 /// </summary>
 sealed class AzureServiceBusSessionState(ISessionStateStore store, string sessionId, AzureServiceBusTransportTransaction? transaction = null) : IAzureServiceBusSessionState
 {
@@ -20,11 +20,13 @@ sealed class AzureServiceBusSessionState(ISessionStateStore store, string sessio
     // once per message rather than re-fetched on every access.
     SessionStateEnvelope? envelope;
 
-    [RequiresUnreferencedCode("JSON deserialization of the state type might require types that cannot be statically analyzed. Use the Get<T>(JsonSerializerOptions, CancellationToken) or Get<T>(JsonTypeInfo<T>, CancellationToken) overload instead.")]
-    [RequiresDynamicCode("JSON deserialization of the state type might require runtime code generation. Use the Get<T>(JsonSerializerOptions, CancellationToken) or Get<T>(JsonTypeInfo<T>, CancellationToken) overload instead.")]
+    internal const string TrimmingWarning = "JSON serialization of the state requires types that cannot be statically analyzed. Use method overloads that accept a JsonTypeInfo<T> instead.";
+
+    [RequiresUnreferencedCode(TrimmingWarning)]
     public Task<T?> Get<T>(CancellationToken cancellationToken = default) =>
         Get<T>(DefaultSerializerOptions, cancellationToken);
 
+    [RequiresUnreferencedCode(TrimmingWarning)]
     public async Task<T?> Get<T>(JsonSerializerOptions serializerOptions, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(serializerOptions);
@@ -41,11 +43,11 @@ sealed class AzureServiceBusSessionState(ISessionStateStore store, string sessio
         return data is { } value ? value.Deserialize(jsonTypeInfo) : default;
     }
 
-    [RequiresUnreferencedCode("JSON serialization of the state type might require types that cannot be statically analyzed. Use the Set<T>(T, JsonSerializerOptions, CancellationToken) or Set<T>(T, JsonTypeInfo<T>, CancellationToken) overload instead.")]
-    [RequiresDynamicCode("JSON serialization of the state type might require runtime code generation. Use the Set<T>(T, JsonSerializerOptions, CancellationToken) or Set<T>(T, JsonTypeInfo<T>, CancellationToken) overload instead.")]
+    [RequiresUnreferencedCode(TrimmingWarning)]
     public Task Set<T>(T state, CancellationToken cancellationToken = default) =>
         Set(state, DefaultSerializerOptions, cancellationToken);
 
+    [RequiresUnreferencedCode(TrimmingWarning)]
     public async Task Set<T>(T state, JsonSerializerOptions serializerOptions, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(state);

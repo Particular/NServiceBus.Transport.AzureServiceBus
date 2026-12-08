@@ -7,7 +7,7 @@ using System.Globalization;
 
 sealed class SubscriptionEntryHashSetTypeConverter : TypeConverter
 {
-    static readonly TypeConverter EntryConverter = TypeDescriptor.GetConverter(typeof(SubscriptionEntry));
+    static readonly TypeConverter EntryConverter = new SubscriptionEntryTypeConverter();
 
     public override bool CanConvertFrom(ITypeDescriptorContext? context, Type sourceType)
         => sourceType == typeof(string) || base.CanConvertFrom(context, sourceType);

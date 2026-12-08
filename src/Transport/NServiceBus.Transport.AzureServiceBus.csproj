@@ -7,12 +7,13 @@
     <Description>Azure Service Bus transport for NServiceBus</Description>
     <NoWarn>$(NoWarn);NSBASBEXP0001;NSBASBEXP0002;NSBASBEXP0003;NSBASBEXP0004;NSBASBEXP0005;NSBASBEXP0006;</NoWarn>
     <Nullable>enable</Nullable>
+    <IsTrimmable>true</IsTrimmable>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="Azure.Messaging.ServiceBus" Version="7.21.0" />
     <PackageReference Include="BitFaster.Caching" Version="2.6.1" />
-    <PackageReference Include="NServiceBus" Version="10.2.9" />
+    <PackageReference Include="NServiceBus" Version="10.3.0-alpha.4" />
   </ItemGroup>
 
   <ItemGroup>
