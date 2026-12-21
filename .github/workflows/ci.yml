@@ -42,7 +42,7 @@ jobs:
             with:
               fetch-depth: 0
           - name: Azure login
-            uses: azure/login@v3.1.0
+            uses: azure/login@v3.1.1
             with:
               creds: ${{ secrets.AZURE_ACI_CREDENTIALS }}
       - name: Setup .NET SDK
